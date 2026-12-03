@@ -195,11 +195,13 @@ function renderCalculationsTab(){
         '<div class="key-item"><div><div class="eyebrow">Overhead</div><p class="lede" style="margin:0">Fixed (rent) plus not-fixed bills (electricity, water) on the Labor tab. Wages and food are not overhead.</p></div></div>'+
       '</div>'+
       '<nav class="calc-jump" aria-label="Jump to P&amp;L section">'+
+        '<a href="#calc-cash">Cash</a>'+
         '<a href="#calc-daily">Daily</a>'+
         '<a href="#calc-weekly">Weekly</a>'+
         '<a href="#calc-monthly">Monthly</a>'+
       '</nav>'+
     '</section>'+
+    '<div id="calc-cash"></div>'+
     '<div id="calc-daily"></div>'+
     '<div id="calc-weekly"></div>'+
     '<div id="calc-monthly"></div>';
