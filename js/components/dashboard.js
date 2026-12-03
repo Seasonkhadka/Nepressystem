@@ -12,7 +12,8 @@ function renderDashboard(model){
   var netStatus = marginStatus(m.netMarginPct, hasSales);
   var cv = model.cashView;
   var kpis = [
-    kpiTile("Total sales (POS)", won(m.salesGross), (hasSales ? "− "+LABEL.vat+" "+won(m.vat)+" → "+LABEL.netSales.toLowerCase()+" "+won(m.sales) : MONTH_NAMES[STATE.month-1]+" "+STATE.year)),
+    kpiTile(m.cash > 0 ? "Total sales (POS + cash)" : "Total sales (POS)", won(m.salesGross + m.cash),
+      (hasSales ? "POS − "+LABEL.vat+" "+won(m.vat)+(m.cash > 0 ? " + cash "+won(m.cash)+" (no VAT)" : "")+" → "+LABEL.netSales.toLowerCase()+" "+won(m.sales) : MONTH_NAMES[STATE.month-1]+" "+STATE.year)),
     kpiTile(LABEL.cogs, won(m.cogsAmt), (hasSales ? pct(m.cogsPct)+" of net sales" : "from Raw Materials")),
     kpiTile(LABEL.grossProfit, won(m.grossProfit), pct(m.grossMarginPct)+" margin"),
     kpiTile(LABEL.labor, won(m.labor), pct(m.laborPct)+" of net sales"),

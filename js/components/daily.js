@@ -73,6 +73,7 @@ function dayRowHtml(day, isWeekendAuto){
     '<td>'+DOW_NAMES[dowOf(STATE.year,STATE.month,day)]+'</td>'+
     '<td>'+dayTagCellHtml(raw, day, isWeekendAuto)+'</td>'+
     '<td><input class="cell-input" type="number" min="0" step="1000" data-field="sales" placeholder="0" value="'+(raw.sales?raw.sales:"")+'"></td>'+
+    '<td><input class="cell-input" type="number" min="0" step="1000" data-field="cash" placeholder="0" value="'+(raw.cash?raw.cash:"")+'" aria-label="Cash sale (not on POS)"></td>'+
     '<td class="tnum calc" data-calc="cogsAmt">₩0</td>'+
     '<td class="tnum calc" data-calc="cogsPct">0.0%</td>'+
     '<td class="tnum calc" data-calc="labor">₩0</td>'+
@@ -100,7 +101,7 @@ function renderDailyTab(){
   host.innerHTML =
     '<section class="card">'+
       '<h2>Daily — '+MONTH_NAMES[STATE.month-1]+" "+STATE.year+' ('+dayNums.length+' days)</h2>'+
-      '<p class="lede">Enter <b>POS sales</b> (VAT included) on each day. P&amp;L uses net sales after VAT'+infoTip("vat")+'. <b>COGS</b> comes from Raw Materials. <b>Labor</b> and <b>overhead bills</b> come from the Labor tab.</p>'+
+      '<p class="lede">Enter <b>POS sales</b> (VAT included) on each day. P&amp;L uses net sales after VAT'+infoTip("vat")+'. Cash payments that are not on the POS go in <b>Cash sale</b>, next to it. They are added to net sales as they are, with no VAT or tax taken off. <b>COGS</b> comes from Raw Materials. <b>Labor</b> and <b>overhead bills</b> come from the Labor tab.</p>'+
       vacationScheduleHtml()+
       '<div class="legend">'+
         '<span class="item"><span class="dot" style="background:var(--surface);border:1px solid var(--hairline-strong)"></span>Weekday</span>'+
@@ -108,10 +109,11 @@ function renderDailyTab(){
         '<span class="item"><span class="dot" style="background:var(--row-vacation)"></span>Vacation</span>'+
         '<span class="item"><span class="dot" style="background:var(--row-closed)"></span>Closed</span>'+
       '</div>'+
-      '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Day</th><th>Tag</th><th>Sales (POS)</th><th>COGS</th><th>COGS %</th><th>Labor</th><th>Labor %</th><th>Overhead</th><th>Overhead %</th><th>'+LABEL.depreciation+infoTip("depreciation")+'</th><th>Gross Profit</th><th>Net Profit</th><th>Net Margin</th></tr></thead>'+
+      '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Day</th><th>Tag</th><th>Sales (POS)</th><th>Cash sale'+infoTip("cashSales")+'</th><th>COGS</th><th>COGS %</th><th>Labor</th><th>Labor %</th><th>Overhead</th><th>Overhead %</th><th>'+LABEL.depreciation+infoTip("depreciation")+'</th><th>Gross Profit</th><th>Net Profit</th><th>Net Margin</th></tr></thead>'+
       '<tbody id="daily-tbody">'+rows+'</tbody>'+
       '<tfoot><tr><td colspan="3">Month total (POS)</td>'+
         '<td class="tnum" data-foot="salesGross">₩0</td>'+
+        '<td class="tnum" data-foot="cash">₩0</td>'+
         '<td class="tnum" data-foot="cogsAmt">₩0</td>'+
         '<td class="tnum" data-foot="cogsPct">0.0%</td>'+
         '<td class="tnum" data-foot="labor">₩0</td>'+
@@ -124,6 +126,7 @@ function renderDailyTab(){
         '<td class="tnum" data-foot="netMarginPct">0.0%</td></tr>'+
       '<tr class="vat-foot"><td colspan="3">Net after '+labelTip("vat")+'</td>'+
         '<td class="tnum" data-foot="sales">₩0</td>'+
+        '<td class="tnum" data-foot="cashNet">₩0</td>'+
         '<td colspan="10"></td></tr></tfoot>'+
       '</table></div>'+
       '<div id="daily-break-even"></div>'+
@@ -167,7 +170,9 @@ function refreshDailyComputedCells(model){
     if (e) e.textContent = txt;
   };
   foot("salesGross", won(m.salesGross));
-  foot("sales", won(m.sales));
+  foot("sales", won(m.sales - m.cash));
+  foot("cash", won(m.cash));
+  foot("cashNet", won(m.cash));
   foot("cogsPct", pct(m.cogsPct));
   foot("cogsAmt", won(m.cogsAmt));
   foot("labor", won(m.labor));
@@ -195,13 +200,11 @@ function renderCalculationsTab(){
         '<div class="key-item"><div><div class="eyebrow">Overhead</div><p class="lede" style="margin:0">Fixed (rent) plus not-fixed bills (electricity, water) on the Labor tab. Wages and food are not overhead.</p></div></div>'+
       '</div>'+
       '<nav class="calc-jump" aria-label="Jump to P&amp;L section">'+
-        '<a href="#calc-cash">Cash</a>'+
         '<a href="#calc-daily">Daily</a>'+
         '<a href="#calc-weekly">Weekly</a>'+
         '<a href="#calc-monthly">Monthly</a>'+
       '</nav>'+
     '</section>'+
-    '<div id="calc-cash"></div>'+
     '<div id="calc-daily"></div>'+
     '<div id="calc-weekly"></div>'+
     '<div id="calc-monthly"></div>';

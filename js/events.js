@@ -166,6 +166,7 @@ function initDailyEvents(){
       applyDayTagSelect(rec, day, t.value, STATE.year, STATE.month, STATE.vacationSchedule);
     }
     else if (field === "sales") rec.sales = parseFloat(t.value) || 0;
+    else if (field === "cash") rec.cash = parseFloat(t.value) || 0;
     else if (field === "labor") rec.labor = parseFloat(t.value) || 0;
     else return;
     STATE.days[day] = rec;

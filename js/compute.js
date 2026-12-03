@@ -126,7 +126,7 @@ function monthHasOperatingData(year, month){
   var days = daysForMonthCompute(year, month);
   var n = daysInMonth(year, month);
   for (var d = 1; d <= n; d++){
-    if ((Number(days[d] && days[d].sales) || 0) > 0) return true;
+    if ((Number(days[d] && days[d].sales) || 0) > 0 || (Number(days[d] && days[d].cash) || 0) > 0) return true;
   }
   if (materialsCostForMonth(year, month) > 0) return true;
   var shifts = false;
@@ -219,7 +219,7 @@ function computeMonthPL(year, month){
   var totalSalesGross = 0, openDays = 0;
   dayNums.forEach(function(day){
     var rec = days[day] || {};
-    totalSalesGross += Number(rec.sales) || 0;
+    totalSalesGross += (Number(rec.sales) || 0) + (Number(rec.cash) || 0);   // COGS share base: POS + cash
     if (!dayPlClosed(rec, year, month, day, sch)) openDays += 1;
   });
   var noOpenDay = openDays === 0;
@@ -248,11 +248,12 @@ function computeMonthPL(year, month){
     var tag = onBreak ? "vacation" : (raw.closed ? "closed" : (isWeekendAuto ? "weekend" : "weekday"));
     var salesGross = Number(raw.sales) || 0;
     var vat = salesVatFromGross(salesGross);
-    var sales = salesGross - vat;
+    var cash = Number(raw.cash) || 0;           // cash paid this day, not on POS: no VAT taken off
+    var sales = salesGross - vat + cash;
     var labor = lab.hasLedger ? (carries ? salaryPerDay + shiftPerDay : 0) : (Number(raw.labor) || 0);
     var cogsAmt = 0;
     if (materials > 0){
-      if (totalSalesGross > 0) cogsAmt = materials * (salesGross / totalSalesGross);
+      if (totalSalesGross > 0) cogsAmt = materials * ((salesGross + cash) / totalSalesGross);
       else if (carries) cogsAmt = materials / spreadDays;
     }
     var grossProfit = sales - cogsAmt;
@@ -261,7 +262,7 @@ function computeMonthPL(year, month){
     var netProfit = grossProfit - labor - overhead - depreciation;
     return {
       day: day, dow: DOW_NAMES[dowOf(year, month, day)], isWeekendAuto: isWeekendAuto, vacation: plClosed, tag: tag,
-      salesGross: salesGross, vat: vat, sales: sales, cogsPct: safeDiv(cogsAmt, sales), cogsAmt: cogsAmt,
+      salesGross: salesGross, vat: vat, cash: cash, sales: sales, cogsPct: safeDiv(cogsAmt, sales), cogsAmt: cogsAmt,
       grossProfit: grossProfit, grossMarginPct: safeDiv(grossProfit, sales),
       labor: labor, laborPct: safeDiv(labor, sales),
       overhead: overhead, overheadPct: safeDiv(overhead, sales),
@@ -414,9 +415,9 @@ function buildWeeks(dayNums){
 }
 
 function sumDays(days){
-  var t = { salesGross:0, vat:0, sales:0, cogsAmt:0, labor:0, overhead:0, depreciation:0, grossProfit:0, netProfit:0, count:days.length };
+  var t = { salesGross:0, vat:0, cash:0, sales:0, cogsAmt:0, labor:0, overhead:0, depreciation:0, grossProfit:0, netProfit:0, count:days.length };
   days.forEach(function(d){
-    t.salesGross += d.salesGross; t.vat += d.vat; t.sales += d.sales;
+    t.salesGross += d.salesGross; t.vat += d.vat; t.cash += Number(d.cash) || 0; t.sales += d.sales;
     t.cogsAmt += d.cogsAmt; t.labor += d.labor; t.overhead += d.overhead;
     t.depreciation += Number(d.depreciation) || 0;
     t.grossProfit += d.grossProfit; t.netProfit += d.netProfit;

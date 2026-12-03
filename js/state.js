@@ -89,9 +89,10 @@ function normalizeDays(days, year, month){
           closed: !!rec.closed,
           sales: Number(rec.sales)||0,
           cogsPct: Number(rec.cogsPct)||0,
-          labor: Number(rec.labor)||0
+          labor: Number(rec.labor)||0,
+          cash: Number(rec.cash)||0
         }
-      : { vacation:false, closed:false, sales:0, cogsPct:0, labor:0 };
+      : { vacation:false, closed:false, sales:0, cogsPct:0, labor:0, cash:0 };
   }
   return out;
 }
@@ -860,7 +861,7 @@ function totalSalesInDays(days){
   var t = 0;
   Object.keys(days).forEach(function(k){
     var d = days[k];
-    if (d) t += Number(d.sales) || 0;
+    if (d) t += (Number(d.sales) || 0) + (Number(d.cash) || 0);
   });
   return t;
 }
@@ -951,7 +952,7 @@ function stateHasUserData(s){
       var d = s.days[keys[i]];
       if (!d) continue;
       if (d.vacation) return true;
-      if ((Number(d.sales) || 0) > 0 || (Number(d.labor) || 0) > 0 || (Number(d.cogsPct) || 0) > 0) return true;
+      if ((Number(d.sales) || 0) > 0 || (Number(d.cash) || 0) > 0 || (Number(d.labor) || 0) > 0 || (Number(d.cogsPct) || 0) > 0) return true;
     }
   }
   if (s.dayArchive && typeof s.dayArchive === "object"){
@@ -964,7 +965,7 @@ function stateHasUserData(s){
         var rec = monthDays[dayKeys[b]];
         if (!rec) continue;
         if (rec.vacation) return true;
-        if ((Number(rec.sales) || 0) > 0 || (Number(rec.labor) || 0) > 0 || (Number(rec.cogsPct) || 0) > 0) return true;
+        if ((Number(rec.sales) || 0) > 0 || (Number(rec.cash) || 0) > 0 || (Number(rec.labor) || 0) > 0 || (Number(rec.cogsPct) || 0) > 0) return true;
       }
     }
   }

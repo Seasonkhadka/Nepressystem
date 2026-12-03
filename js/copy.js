@@ -29,6 +29,7 @@ var LABEL = {
   finalLeft: "Final money left",
   recovery: "Prior-loss recovery",
   vatSetAside: "VAT to set aside (already excluded from profit)",
+  cashSales: "Cash sales (not on POS)",
   breakEven: "Break-even"
 };
 
@@ -46,6 +47,7 @@ var TIP = {
   monsoon: function(){ return pct(MONSOON_RATE, 0) + " of what is left after prior-loss recovery, when positive; ₩0 otherwise."; },
   recovery: function(){ return "Carried cash loss from months after opening (" + OPENING_DATE.slice(0, 7) + "). Net profit this month → the whole carried loss is subtracted now; no net profit → ÷ " + monthsText(RECOVERY_MONTHS) + ". ₩0 in the opening month, before opening, and in vacation months. Empty months with no sales/costs do not create a loss."; },
   finalLeft: function(){ return "After monsoon − tax, vacation and maintenance buckets. The money that is really free this month."; },
+  cashSales: function(){ return "Cash paid by customers that is not registered on the POS. Added to net sales as it is: no VAT or tax is taken off."; },
   vatSetAside: function(){ return "Already removed from net sales — shown so you keep the cash aside, not subtracted again."; },
   breakEven: function(){ return "POS sales needed so net profit ≥ 0 after COGS, labor, overhead and depreciation (loans are paid after net profit)."; }
 };

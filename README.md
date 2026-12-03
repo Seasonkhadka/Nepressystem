@@ -4,7 +4,7 @@ Static web app for a Korea-based restaurant: track daily POS sales, raw material
 
 **Live:** [https://seasonkhadka.github.io/Nepressystem/](https://seasonkhadka.github.io/Nepressystem/)
 
-After deploy, hard-refresh with the cache query in `index.html` (e.g. `?v=78`) if the UI looks stale.
+After deploy, hard-refresh with the cache query in `index.html` (e.g. `?v=79`) if the UI looks stale.
 
 ---
 
@@ -38,6 +38,7 @@ All numbers below live in **`js/data.js`** (single source). All math lives in **
 
 ### Sales &amp; VAT
 - Enter **POS sales (VAT included)** on daily rows.
+- **Cash sale** (column next to Sales (POS) on P&L → Daily): cash payments not registered on the POS. Added to net sales **as it is** (no VAT or tax taken off). Stored as `cash` on each day.
 - Net sales = POS − VAT (VAT = POS × 10/110).
 - Margins and net profit use **net sales**.
 

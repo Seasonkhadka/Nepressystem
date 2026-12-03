@@ -22,7 +22,7 @@ function hasAnyDailyData(){
   return Object.keys(STATE.days).some(function(k){
     var d = STATE.days[k];
     if (!d) return false;
-    return (Number(d.sales)||0) > 0 || (Number(d.labor)||0) > 0 || (Number(d.cogsPct)||0) > 0;
+    return (Number(d.sales)||0) > 0 || (Number(d.cash)||0) > 0 || (Number(d.labor)||0) > 0 || (Number(d.cogsPct)||0) > 0;
   });
 }
 
