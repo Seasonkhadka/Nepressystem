@@ -10,7 +10,7 @@ function safeDiv(a, b){ return b ? a/b : 0; }
 
 /** Min POS gross sales this month so net profit ≥ 0 (COGS = full Raw Materials month). */
 function computeBreakEvenSales(pl){
-  var varRate = (Number(STATE.overheadVariableRate) || 0) / 100;
+  var varRate = overheadVarRateForMonth(pl.year, pl.month) / 100;
   var margin = 1 - VAT_RATE - varRate;
   var parts = {
     cogs: Math.max(0, pl.materials),
@@ -230,7 +230,7 @@ function computeMonthPL(year, month){
   var fixedMonth = fixedOverheadAmountForMonth(year, month);
   var billMonth = overheadBillsForMonth(year, month);
   var overheadPool = fixedMonth + billMonth;
-  var varRate = (Number(STATE.overheadVariableRate) || 0) / 100;
+  var varRate = overheadVarRateForMonth(year, month) / 100;
   var dep = computePlDepreciation(year, month);
   var loan = loanMonthFor(year, month);
 
@@ -775,7 +775,7 @@ function computeAll(){
     hasBills: anyVarBill || anyFixed,
     fixedMonth: pl.fixedMonth,
     billMonth: pl.billMonth,
-    variableRate: Number(STATE.overheadVariableRate)||0,
+    variableRate: overheadVarRateForMonth(year, month),
     monthly: monthly.overhead
   };
 

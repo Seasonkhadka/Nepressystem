@@ -150,8 +150,8 @@ function renderLaborTab(){
       '<button class="add-row-btn" type="button" data-add-bill>+ Add bill</button>'+
       '<div class="overhead-var-row">'+
         '<label for="input-overhead-var">Not-fixed % of sales</label>'+
-        '<input class="field-input" id="input-overhead-var" type="number" min="0" step="0.5" placeholder="0.0" value="'+(STATE.overheadVariableRate || "")+'">'+
-        '<p class="setup-hint">Card fees, delivery apps — on top of this month’s bills.</p>'+
+        '<input class="field-input" id="input-overhead-var" type="number" min="0" step="0.5" placeholder="0.0" value="'+(overheadVarRateForMonth(STATE.year, STATE.month) || "")+'">'+
+        '<p class="setup-hint">Card fees, delivery apps — for <b>'+monthLabel+'</b> only (other months keep their own %).</p>'+
       '</div>'+
       '<p class="note">P&amp;L overhead this month (fixed + not fixed): <b class="tnum" id="overhead-grand-total">'+won(O.monthly)+'</b></p>'+
     '</section>';

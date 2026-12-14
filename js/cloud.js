@@ -77,6 +77,7 @@ function payloadFromState(){
   copy.overheadFixedItems = asArray(copy.overheadFixedItems);
   copy.overheadFixedDefaults = asArray(copy.overheadFixedDefaults);
   copy.overheadFixedArchive = copy.overheadFixedArchive && typeof copy.overheadFixedArchive === "object" ? copy.overheadFixedArchive : {};
+  copy.overheadVariableRates = copy.overheadVariableRates && typeof copy.overheadVariableRates === "object" ? copy.overheadVariableRates : {};
   copy.dayArchive = copy.dayArchive && typeof copy.dayArchive === "object" ? copy.dayArchive : {};
   copy.days = normalizeDays(copy.days, copy.year, copy.month);
   return copy;

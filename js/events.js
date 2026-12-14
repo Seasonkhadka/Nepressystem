@@ -281,7 +281,7 @@ function initLaborEvents(){
   var onFieldChange = function(e){
     var t = e.target;
     if (t.id === "input-overhead-var"){
-      STATE.overheadVariableRate = parseFloat(t.value) || 0;
+      setOverheadVarRateForMonth(STATE.year, STATE.month, parseFloat(t.value) || 0);
       refreshDerived();
       return;
     }

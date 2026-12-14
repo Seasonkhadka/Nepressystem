@@ -626,6 +626,33 @@ function markFixedOverheadTouched(){
   if (STATE) STATE._fixedOverheadTouched = true;
 }
 
+/** Not-fixed % of sales for one calendar month (falls back to legacy global rate). */
+function overheadVarRateForMonth(year, month){
+  var rates = (typeof STATE !== "undefined" && STATE && STATE.overheadVariableRates && typeof STATE.overheadVariableRates === "object")
+    ? STATE.overheadVariableRates : {};
+  var key = monthKey(year, month);
+  if (Object.prototype.hasOwnProperty.call(rates, key)) return Number(rates[key]) || 0;
+  return Number(typeof STATE !== "undefined" && STATE ? STATE.overheadVariableRate : 0) || 0;
+}
+
+function setOverheadVarRateForMonth(year, month, rate){
+  if (!STATE) return;
+  if (!STATE.overheadVariableRates || typeof STATE.overheadVariableRates !== "object") STATE.overheadVariableRates = {};
+  STATE.overheadVariableRates[monthKey(year, month)] = Number(rate) || 0;
+}
+
+function migrateOverheadVariableRates(map){
+  if (!map || typeof map !== "object") return {};
+  var out = {};
+  Object.keys(map).forEach(function(k){
+    var parts = String(k).split("-");
+    var y = Number(parts[0]), m = Number(parts[1]);
+    if (!y || !m || m < 1 || m > 12) return;
+    out[monthKey(y, m)] = Number(map[k]) || 0;
+  });
+  return out;
+}
+
 function compactOverheadFixed(list){
   var filled = asArray(list).filter(overheadFixedHasData);
   return filled.length ? filled : [blankOverheadFixed()];
@@ -732,6 +759,7 @@ function defaultState(){
     year: year, month: month,
     overheadFixedMonthly: 0,
     overheadVariableRate: 0,
+    overheadVariableRates: {},
     ingredients: CAT_ORDER.map(function(c){ return blankIngredient(c); }),
     lumps: [blankLump()],
     assets: ASSET_SECTION_ORDER.map(function(c){ return blankAsset(c); }),
@@ -847,6 +875,7 @@ function normalizeParsedState(parsed){
   if (!parsed.vacationYearDates || typeof parsed.vacationYearDates !== "object") parsed.vacationYearDates = {};
   parsed.overheadFixedMonthly = Number(parsed.overheadFixedMonthly)||0;
   parsed.overheadVariableRate = Number(parsed.overheadVariableRate)||0;
+  parsed.overheadVariableRates = migrateOverheadVariableRates(parsed.overheadVariableRates);
   if (!parsed.dayArchive || typeof parsed.dayArchive !== "object") parsed.dayArchive = {};
   Object.keys(parsed.dayArchive).forEach(function(k){
     var parts = String(k).split("-");
@@ -924,6 +953,9 @@ function stateHasUserData(s){
   if (s.meta && String(s.meta.subtitle || "").trim()) return true;
   if ((Number(s.overheadFixedMonthly) || 0) > 0) return true;
   if ((Number(s.overheadVariableRate) || 0) > 0) return true;
+  if (s.overheadVariableRates && typeof s.overheadVariableRates === "object"){
+    if (Object.keys(s.overheadVariableRates).some(function(k){ return (Number(s.overheadVariableRates[k]) || 0) > 0; })) return true;
+  }
   if (asArray(s.ingredients).some(function(i){
     if (!i) return false;
     if (String(i.name || "").trim()) return true;
